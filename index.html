@@ -439,100 +439,6 @@ body {
 .id-input::placeholder { color: var(--text-soft); }
 select.id-input { cursor: pointer; }
 
-/* ── Airtable send button ─────────────────────────────────────────────── */
-.send-wrap {
-  margin-top: 1.5rem;
-  display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
-}
-.btn-send {
-  background: var(--ihc-green);
-  color: #02362F;
-  border: none;
-  padding: 11px 22px; border-radius: 10px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px; font-weight: 700;
-  cursor: pointer; transition: all 0.15s;
-  display: flex; align-items: center; gap: 7px;
-}
-.btn-send:hover { background: #2eb87f; transform: translateY(-1px); }
-.btn-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-.btn-send-icon { font-size: 15px; }
-
-.send-status {
-  font-size: 12px; font-weight: 600;
-  padding: 6px 14px; border-radius: 8px;
-  display: none;
-}
-.send-status.ok  { background: var(--ihc-green-pale); color: var(--ihc-teal); display: inline-block; }
-.send-status.err { background: #FDE8E7; color: #C0392B; display: inline-block; }
-
-/* ── Setup modal ──────────────────────────────────────────────────────── */
-.modal-overlay {
-  position: fixed; inset: 0;
-  background: rgba(4,40,40,0.55);
-  display: flex; align-items: center; justify-content: center;
-  z-index: 1000; padding: 1rem;
-  opacity: 0; pointer-events: none; transition: opacity 0.2s;
-}
-.modal-overlay.open { opacity: 1; pointer-events: all; }
-.modal {
-  background: white; border-radius: 16px;
-  padding: 2rem; max-width: 520px; width: 100%;
-  max-height: 85vh; overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(4,40,40,0.25);
-  transform: translateY(12px); transition: transform 0.2s;
-}
-.modal-overlay.open .modal { transform: translateY(0); }
-.modal h3 {
-  font-family: 'Poppins', sans-serif;
-  font-size: 16px; font-weight: 700;
-  color: var(--ihc-teal); margin-bottom: 0.4rem;
-}
-.modal-sub { font-size: 12px; color: var(--text-soft); margin-bottom: 1.2rem; line-height: 1.6; }
-.modal-step {
-  background: var(--bg); border-radius: 9px;
-  padding: 0.9rem 1rem; margin-bottom: 0.75rem;
-  font-size: 12.5px; line-height: 1.65; color: var(--text-mid);
-}
-.modal-step strong { color: var(--ihc-teal); }
-.modal-step code {
-  background: #E0F5EC; color: var(--ihc-teal-dark);
-  padding: 1px 6px; border-radius: 4px;
-  font-size: 11px; font-family: monospace;
-}
-.modal-field { margin-top: 1rem; }
-.modal-field label {
-  display: block; font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.08em;
-  color: var(--text-soft); margin-bottom: 5px;
-}
-.modal-field input {
-  width: 100%; padding: 9px 13px;
-  border-radius: 9px; border: 1.5px solid var(--border);
-  font-family: 'Mulish', sans-serif; font-size: 13px;
-  color: var(--text); outline: none;
-}
-.modal-field input:focus { border-color: var(--ihc-teal); }
-.modal-btns { display: flex; gap: 8px; margin-top: 1.2rem; }
-.btn-modal-save {
-  flex: 1; background: var(--ihc-teal); color: white;
-  border: none; padding: 10px; border-radius: 9px;
-  font-family: 'Poppins', sans-serif; font-size: 13px; font-weight: 700;
-  cursor: pointer;
-}
-.btn-modal-close {
-  background: #F0F4F4; color: var(--text-mid);
-  border: none; padding: 10px 18px; border-radius: 9px;
-  font-family: 'Mulish', sans-serif; font-size: 13px; font-weight: 600;
-  cursor: pointer;
-}
-.webhook-saved-badge {
-  display: none; font-size: 11px; color: var(--ihc-teal);
-  background: var(--ihc-green-pale); padding: 3px 10px;
-  border-radius: 20px; font-weight: 600;
-}
-.webhook-saved-badge.visible { display: inline-block; }
-
 </style>
 </head>
 <body>
@@ -622,20 +528,6 @@ select.id-input { cursor: pointer; }
       O TRL é uma estimativa baseada nos critérios respondidos. Um nível é considerado atingido quando ≥70% dos critérios respondidos são "Sim". Níveis com critérios não respondidos interrompem a contagem. Para avaliação formal, consulte especialistas e utilize esta ferramenta como apoio ao diálogo com financiadores e parceiros.
     </div>
 
-    <!-- Airtable send -->
-    <div class="send-wrap">
-      <button class="btn-send" id="btn-send" onclick="sendToAirtable()">
-        <span class="btn-send-icon">⬆</span> Salvar resultado no Airtable
-      </button>
-      <button class="reset-btn" style="margin-top:0" onclick="resetAll()">↺ Reiniciar</button>
-      <span class="send-status" id="send-status"></span>
-      <span class="webhook-saved-badge" id="webhook-badge">webhook configurado ✓</span>
-    </div>
-    <div style="margin-top:0.75rem">
-      <button onclick="openModal()" style="background:none;border:none;font-size:11px;color:rgba(255,255,255,0.35);cursor:pointer;text-decoration:underline;font-family:'Mulish',sans-serif;">
-        ⚙ Configurar integração com Airtable
-      </button>
-    </div>
 
   </div>
 
@@ -1066,6 +958,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const saved = localStorage.getItem('ihc_webhook_url');
   if (saved) document.getElementById('webhook-badge').classList.add('visible');
 });
+
+function showStatus(msg, type) {
+  const el = document.getElementById('send-status');
+  el.textContent = msg;
+  el.className = 'send-status ' + type;
+  setTimeout(() => { el.className = 'send-status'; }, 5000);
+}
+
+/* ── Modal ───────────────────────────────────────────── */
+function openModal() {
+  const saved = localStorage.getItem('ihc_webhook_url');
+  if (saved) document.getElementById('webhook-url-input').value = saved;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function closeModalOutside(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+}
+function checkWebhookInput() {}
+function saveWebhook() {
+  const url = document.getElementById('webhook-url-input').value.trim();
+  if (!url) return;
+  localStorage.setItem('ihc_webhook_url', url);
+  document.getElementById('webhook-badge').classList.add('visible');
+  closeModal();
+  showStatus('Webhook salvo! Agora clique em "Salvar resultado".', 'ok');
+}
 
 renderTRLs(); updateResult();
 </script>
