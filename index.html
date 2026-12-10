@@ -1168,27 +1168,5 @@ function saveWebhook() {
 renderTRLs(); updateResult();
 </script>
 
-<!-- Airtable setup modal -->
-<div class="modal-overlay" id="modal-overlay" onclick="closeModalOutside(event)">
-  <div class="modal">
-    <h3>⚙ Integração com Airtable</h3>
-    <p class="modal-sub">Para salvar os resultados automaticamente numa base Airtable, siga os passos abaixo e cole a URL do webhook.</p>
-    <div class="modal-step"><strong>Passo 1 —</strong> No Airtable, crie uma base com as colunas:<br>
-      <code>Nome da Solução</code> · <code>Responsável</code> · <code>Data</code> · <code>Tipo de Solução</code> · <code>TRL</code> · <code>Critérios Respondidos</code> · <code>Critérios Atendidos</code> · <code>% Conformidade</code> · <code>Detalhes por Nível</code>
-    </div>
-    <div class="modal-step"><strong>Passo 2 —</strong> Em <em>Automations</em> no Airtable, crie uma automação com gatilho <strong>"When webhook received"</strong>. Copie a URL gerada.</div>
-    <div class="modal-step"><strong>Passo 3 —</strong> Configure a ação da automação para criar um registro na base com os campos acima mapeados para o JSON recebido.</div>
-    <div class="modal-step"><strong>Alternativa mais simples —</strong> Use <strong>Make.com</strong> (gratuito) ou <strong>n8n</strong>: crie um fluxo que recebe webhook → cria registro no Airtable. Mais fácil de mapear os campos.</div>
-    <div class="modal-field">
-      <label>URL do Webhook</label>
-      <input type="url" id="webhook-url-input" placeholder="https://hooks.airtable.com/... ou https://hook.make.com/..." oninput="checkWebhookInput()">
-    </div>
-    <div class="modal-btns">
-      <button class="btn-modal-save" onclick="saveWebhook()">Salvar URL</button>
-      <button class="btn-modal-close" onclick="closeModal()">Fechar</button>
-    </div>
-  </div>
-</div>
-
 </body>
 </html>
